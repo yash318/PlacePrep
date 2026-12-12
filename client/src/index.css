@@ -15,3 +15,36 @@ body {
   background: #f8fafc;
   color: #0f172a;
 }
+
+@media print {
+  /* Hide the application interface */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only the resume */
+  #resume-preview,
+  #resume-preview * {
+    visibility: visible;
+  }
+
+  #resume-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 20px;
+  }
+
+  #resume-preview > div {
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+}
