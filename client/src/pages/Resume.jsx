@@ -16,6 +16,8 @@ function Resume() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -30,6 +32,15 @@ function Resume() {
         );
 
         setProfile(response.data.profile || response.data);
+        const resumeResponse = await axios.get(
+          "http://localhost:3005/api/resume",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        setProjects(resumeResponse.data.resume.projects || []);
+        setExperiences(resumeResponse.data.resume.experiences || []);
       } catch {
         setError("Unable to load profile details.");
       } finally {
@@ -89,7 +100,35 @@ function Resume() {
   const removeExperience = (index) => {
     setExperiences((prev) => prev.filter((_, i) => i !== index));
   };
+  const handleSaveResume = async () => {
+    try {
+      setSaving(true);
+      setSaveMessage("");
 
+      const token = localStorage.getItem("token");
+
+      await axios.put(
+        "http://localhost:3005/api/resume",
+        {
+          projects,
+          experiences,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setSaveMessage("Resume saved successfully!");
+    } catch (error) {
+      setSaveMessage(
+        error.response?.data?.message || "Failed to save resume."
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
   const tabs = [
     "personal",
     "education",
@@ -238,8 +277,8 @@ function Resume() {
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`rounded-lg px-4 py-2 text-sm font-medium capitalize ${activeTab === tab
-                  ? "bg-indigo-600 text-white"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-indigo-600 text-white"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                 }`}
             >
               {tab === "preview" ? "Live Preview" : tab}
@@ -255,18 +294,27 @@ function Resume() {
             <p className="text-red-500">{error}</p>
           ) : activeTab === "preview" ? (
             <div>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <h3 className="text-lg font-semibold text-slate-800">
-                  Your Resume Preview
-                </h3>
+              <div className="flex gap-3">
+                <button
+                  onClick={handleSaveResume}
+                  disabled={saving}
+                  className="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  {saving ? "Saving..." : "Save Resume"}
+                </button>
 
                 <button
                   onClick={() => window.print()}
-                  className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+                  className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
                 >
                   Download PDF
                 </button>
               </div>
+              {saveMessage && (
+                <p className="mb-4 text-sm font-medium text-emerald-600">
+                  {saveMessage}
+                </p>
+              )}
 
               <div id="resume-preview">
                 <ResumePreview />
