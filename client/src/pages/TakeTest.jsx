@@ -14,6 +14,7 @@ function TakeTest() {
     const [answers, setAnswers] = useState({});
     const [submitting, setSubmitting] = useState(false);
     const [result, setResult] = useState(null);
+    const [timeLeft, setTimeLeft] = useState(0);
 
     useEffect(() => {
         const fetchTest = async () => {
@@ -30,6 +31,7 @@ function TakeTest() {
                 );
 
                 setTest(response.data.test);
+                setTimeLeft(response.data.test.duration * 60);
             } catch (error) {
                 setError(
                     error.response?.data?.message || "Unable to load test."
@@ -83,6 +85,20 @@ function TakeTest() {
             setSubmitting(false);
         }
     };
+    useEffect(() => {
+        if (!test || timeLeft <= 0 || result || submitting) return;
+
+        const timer = setInterval(() => {
+            setTimeLeft((prev) => prev - 1);
+        }, 1000);
+
+        return () => clearInterval(timer);
+    }, [test, timeLeft, result, submitting]);
+    useEffect(() => {
+        if (test && timeLeft === 0 && !result && !submitting) {
+            handleSubmit();
+        }
+    }, [test, timeLeft, result, submitting]);
 
     if (loading) {
         return <p className="p-6 text-slate-500">Loading test...</p>;
@@ -156,6 +172,13 @@ function TakeTest() {
                 <p className="mt-2 text-slate-500">
                     {test.description}
                 </p>
+                <div className="mt-5 flex items-center gap-2 font-bold text-indigo-600">
+                    <Clock size={20} />
+                    Time Left: {Math.floor(timeLeft / 60)
+                        .toString()
+                        .padStart(2, "0")}:
+                    {(timeLeft % 60).toString().padStart(2, "0")}
+                </div>
 
                 <div className="mt-5 flex gap-6 text-sm text-slate-600">
                     <span className="flex items-center gap-2">
