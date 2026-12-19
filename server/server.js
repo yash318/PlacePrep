@@ -12,6 +12,8 @@ const resumeRoutes = require("./routes/resumeRoutes");
 const testRoutes = require("./routes/testRoutes");
 const testAttemptRoutes = require("./routes/testAttemptRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
+const applicationStatusRoutes = require("./routes/applicationStatusRoutes");
 
 app.use(cors());
 app.use(express.json());
@@ -24,6 +26,8 @@ app.use("/api/resume", resumeRoutes);
 app.use("/api/tests", testRoutes);
 app.use("/api/test-attempts", testAttemptRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/notifications", notificationRoutes);
+app.use("/api/application-status", applicationStatusRoutes);
 
 mongoose
   .connect(process.env.MONGO_URI)

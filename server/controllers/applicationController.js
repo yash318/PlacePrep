@@ -1,6 +1,7 @@
 
 const Application = require("../models/Application");
 const Job = require("../models/Job");
+const Notification = require("../models/Notification");
 
 // Apply for a job
 const applyForJob = async (req, res) => {
@@ -33,11 +34,24 @@ const applyForJob = async (req, res) => {
       });
     }
 
+    // Create application
     const application = await Application.create({
       student: studentId,
       job: jobId,
       coverLetter: coverLetter || "",
     });
+
+    // Create notification
+    try {
+      await Notification.create({
+        user: studentId,
+        title: "Application Submitted!",
+        message: `Your application for ${job.title} at ${job.company} has been submitted successfully.`,
+        type: "Application",
+      });
+    } catch (notificationError) {
+      console.error("Notification creation failed:", notificationError);
+    }
 
     res.status(201).json({
       message: "Application submitted successfully",
@@ -51,8 +65,7 @@ const applyForJob = async (req, res) => {
   }
 };
 
-
-
+// Get my applications
 const getMyApplications = async (req, res) => {
   try {
     const applications = await Application.find({
@@ -73,4 +86,7 @@ const getMyApplications = async (req, res) => {
   }
 };
 
-module.exports = { applyForJob , getMyApplications};
+module.exports = {
+  applyForJob,
+  getMyApplications,
+};
